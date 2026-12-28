@@ -12,6 +12,13 @@ Hot-pluggable DeepSeek Harness (`dsh`) Web UI plugin that puts reasoning, tool c
 - **Live thinking & quiet chronology**: streaming reasoning renders a pulsing node, 3-bar wave, and 3-line preview; intermediate updates use muted rail dots while only the final reply carries the DeepSeek whale mark.
 - **Theme-safe & reversible**: adapts automatically to light/dark DeepSeek semantic tokens, and removing the plugin restores the stock DSH UI immediately.
 
+## Development
+
+```sh
+npm run build   # bundles src/client/*.js -> lib/client.js
+npm test        # runs unit tests in tests/*.test.mjs
+```
+
 ## Install
 
 ```sh
