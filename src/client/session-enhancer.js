@@ -1,5 +1,6 @@
 import { THINK_PREVIEW_CLASS } from './constants.js'
 import { escapeAttr, findChatFlow } from './dom-utils.js'
+import { bindFileRowActions, unbindFileRowActions } from './file-row-actions.js'
 import { enhanceAssistantNode, enhanceToolNode, syncLiveProgramFolds } from './node-enhancers.js'
 import {
   bindTurnFoldToggle,
@@ -13,6 +14,7 @@ import { syncAllTurnStats } from './turn-stats.js'
 export function enhanceSession(root, nodes) {
   var fresh = !root.hasAttribute('data-rail-fold-root')
   if (fresh) root.setAttribute('data-rail-fold-root', '')
+  bindFileRowActions(root)
   bindTurnFoldToggle(root)
   var wrappers = root.querySelectorAll('[data-chat-node-key]')
   for (var index = 0; index < wrappers.length; index += 1) {
@@ -45,6 +47,7 @@ export function removeSessionDom(sessionId) {
     }
   }
   if (!flow) return
+  unbindFileRowActions(flow)
   if (flow.__railFoldClick) {
     flow.removeEventListener('click', flow.__railFoldClick, true)
     flow.__railFoldClick = undefined

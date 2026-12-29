@@ -14,6 +14,7 @@ import {
   setTitleLabel,
   turnClosedTitle,
 } from './dom-utils.js'
+import { syncOpenFileButton } from './file-row-actions.js'
 import { reasoningLines, toolLabelForScope } from './labels.js'
 
 function syncProgramCallCount(program, row) {
@@ -204,6 +205,7 @@ export function enhanceTool(scope) {
     applyTitleLabel(row, toolLabelForScope(scope))
     var summaryNode = separator ? separator.nextElementSibling : row.querySelector('[class*="_summary"]')
     if (summaryNode) summaryNode.setAttribute('data-rail-fold-tool-summary', '')
+    syncOpenFileButton(row)
   }
   var labels = scope.querySelectorAll('[class*="_ioLabel"]')
   for (var labelIndex = 0; labelIndex < labels.length; labelIndex += 1) {

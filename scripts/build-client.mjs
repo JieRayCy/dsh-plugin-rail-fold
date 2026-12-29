@@ -18,6 +18,7 @@ const MODULE_ORDER = [
   'labels.js',
   'dom-utils.js',
   'turn-stats.js',
+  'file-row-actions.js',
   'node-enhancers.js',
   'turn-folding.js',
   'session-enhancer.js',
