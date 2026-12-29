@@ -57,7 +57,9 @@ export function bindFileRowActions(root) {
       if (event.detail > 0 && selection && selection.isCollapsed === false && toolRow.contains(selection.anchorNode)) {
         return
       }
-      toolRow.click()
+      setTimeout(function () {
+        if (toolRow.isConnected) toolRow.click()
+      }, 0)
     }
     root.addEventListener('click', handler, true)
     root.__railFoldFileClick = handler

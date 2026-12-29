@@ -26,7 +26,7 @@ export function enhanceSession(root, nodes) {
     if (!fresh && wrapper.__railFoldNode === node) continue
     wrapper.__railFoldNode = node
     if (node.kind === 'assistant-step') enhanceAssistantNode(wrapper, node)
-    else if (node.kind === 'tool-call') enhanceToolNode(wrapper)
+    else if (node.kind === 'tool-call') enhanceToolNode(wrapper, node)
   }
   syncTurnResponses(root)
   syncAllTurnSegments(root)
@@ -82,7 +82,7 @@ export function removeSessionDom(sessionId) {
   for (var waveIndex = 0; waveIndex < waves.length; waveIndex += 1) waves[waveIndex].remove()
   var previews = flow.querySelectorAll('.' + THINK_PREVIEW_CLASS)
   for (var previewIndex = 0; previewIndex < previews.length; previewIndex += 1) previews[previewIndex].remove()
-  var statsNodes = flow.querySelectorAll('[data-rail-fold-turn-stats], [data-rail-fold-call-count]')
+  var statsNodes = flow.querySelectorAll('[data-rail-fold-turn-stats], [data-rail-fold-call-count], [data-rail-fold-subdiff]')
   for (var statsIndex = 0; statsIndex < statsNodes.length; statsIndex += 1) statsNodes[statsIndex].remove()
   var statusButtons = flow.querySelectorAll('[data-rail-fold-turn-status]')
   for (var statusIndex = 0; statusIndex < statusButtons.length; statusIndex += 1) {

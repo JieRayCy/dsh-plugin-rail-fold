@@ -9,6 +9,7 @@ function createElement(tag, attrs = {}, textContent = '') {
   const children = []
   const el = {
     tagName: tag.toUpperCase(),
+    isConnected: true,
     parentElement: null,
     parentNode: null,
     children,
@@ -234,19 +235,21 @@ function buildEditRow(doc, { expandable = true, multiTarget = false } = {}) {
   }
 }
 
-test('clicking filename on expandable Edit row expands diff instead of opening full file', () => {
+test('clicking filename on expandable Edit row expands diff instead of opening full file', async () => {
   const doc = setupDoc()
   const { linkText, counts } = buildEditRow(doc, { expandable: true })
 
   linkText.dispatchClick({ detail: 1 })
+  await new Promise(resolve => setTimeout(resolve, 0))
   assert.deepEqual(counts(), { diffExpanded: 1, fileOpened: 0 })
 })
 
-test('clicking fileTargetLink on expandable multi-file patch row expands diff instead of opening full file', () => {
+test('clicking fileTargetLink on expandable multi-file patch row expands diff instead of opening full file', async () => {
   const doc = setupDoc()
   const { linkText, counts } = buildEditRow(doc, { expandable: true, multiTarget: true })
 
   linkText.dispatchClick({ detail: 1 })
+  await new Promise(resolve => setTimeout(resolve, 0))
   assert.deepEqual(counts(), { diffExpanded: 1, fileOpened: 0 })
 })
 

@@ -16,6 +16,7 @@ import {
 } from './dom-utils.js'
 import { syncOpenFileButton } from './file-row-actions.js'
 import { reasoningLines, toolLabelForScope } from './labels.js'
+import { syncSubcallDiffs } from './subcall-diff.js'
 
 function syncProgramCallCount(program, row) {
   var count = 0
@@ -293,7 +294,7 @@ export function enhanceNestedBatches(wrapper) {
   }
 }
 
-export function enhanceToolNode(wrapper) {
+export function enhanceToolNode(wrapper, node) {
   var scopes = wrapper.querySelectorAll('[data-inspect-scope]')
   for (var index = 0; index < scopes.length; index += 1) enhanceTool(scopes[index])
   var programs = wrapper.querySelectorAll('[data-program-call]')
@@ -301,6 +302,7 @@ export function enhanceToolNode(wrapper) {
     enhanceProgramCall(programs[programIndex])
   }
   enhanceNestedBatches(wrapper)
+  syncSubcallDiffs(wrapper, node)
 }
 
 export function syncLiveProgramFolds(root) {

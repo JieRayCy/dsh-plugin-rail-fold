@@ -19,6 +19,7 @@ const MODULE_ORDER = [
   'dom-utils.js',
   'turn-stats.js',
   'file-row-actions.js',
+  'subcall-diff.js',
   'node-enhancers.js',
   'turn-folding.js',
   'session-enhancer.js',
