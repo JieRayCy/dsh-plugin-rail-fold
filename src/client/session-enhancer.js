@@ -155,7 +155,7 @@ export function createRailFoldEnhancer(React) {
         subtree: true,
         childList: true,
         attributes: true,
-        attributeFilter: ['data-open', 'hidden', 'data-expanded', 'data-state', 'disabled'],
+        attributeFilter: ['data-open', 'hidden', 'data-expanded', 'data-expandable', 'data-state', 'disabled'],
       }
 
       var schedule = function () {

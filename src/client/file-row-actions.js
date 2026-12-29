@@ -25,42 +25,57 @@ export function syncOpenFileButton(row) {
 }
 
 export function bindFileRowActions(root) {
-  if (root.__railFoldFileClick) return
-  var handler = function (event) {
-    var target = event.target
-    var openFileBtn = target && target.closest
-      ? target.closest('[data-rail-fold-open-file]')
-      : null
-    if (openFileBtn && root.contains(openFileBtn)) {
-      stopAndIsolate(event)
-      var hostRow = openFileBtn.closest('[data-disclosure-row]')
-      var targetLink = hostRow ? hostRow.querySelector('button[class*="_fileLink"]') : null
-      if (targetLink) {
-        try {
-          root.__railFoldAllowFileOpen = true
-          targetLink.click()
-        } finally {
-          root.__railFoldAllowFileOpen = false
+  if (!root.__railFoldFileClick) {
+    var handler = function (event) {
+      var target = event.target
+      var openFileBtn = target && target.closest
+        ? target.closest('[data-rail-fold-open-file]')
+        : null
+      if (openFileBtn && root.contains(openFileBtn)) {
+        stopAndIsolate(event)
+        var hostRow = openFileBtn.closest('[data-disclosure-row]')
+        var targetLink = hostRow ? hostRow.querySelector('button[class*="_fileLink"]') : null
+        if (targetLink) {
+          try {
+            root.__railFoldAllowFileOpen = true
+            targetLink.click()
+          } finally {
+            root.__railFoldAllowFileOpen = false
+          }
         }
+        return
       }
-      return
+      var fileLink = target && target.closest
+        ? target.closest('button[class*="_fileLink"], button[class*="_fileTargetLink"]')
+        : null
+      if (!fileLink || !root.contains(fileLink)) return
+      if (root.__railFoldAllowFileOpen || event.metaKey || event.ctrlKey) return
+      var toolRow = fileLink.closest('[data-disclosure-row][data-expandable]')
+      if (!toolRow || !root.contains(toolRow)) return
+      stopAndIsolate(event)
+      var selection = toolRow.ownerDocument ? toolRow.ownerDocument.getSelection() : null
+      if (event.detail > 0 && selection && selection.isCollapsed === false && toolRow.contains(selection.anchorNode)) {
+        return
+      }
+      toolRow.click()
     }
-    var fileLink = target && target.closest
-      ? target.closest('button[class*="_fileLink"], button[class*="_fileTargetLink"]')
-      : null
-    if (!fileLink || !root.contains(fileLink)) return
-    if (root.__railFoldAllowFileOpen || event.metaKey || event.ctrlKey) return
-    var toolRow = fileLink.closest('[data-disclosure-row][data-expandable]')
-    if (!toolRow || !root.contains(toolRow)) return
-    stopAndIsolate(event)
-    var selection = toolRow.ownerDocument ? toolRow.ownerDocument.getSelection() : null
-    if (event.detail > 0 && selection && selection.isCollapsed === false && toolRow.contains(selection.anchorNode)) {
-      return
-    }
-    toolRow.click()
+    root.addEventListener('click', handler, true)
+    root.__railFoldFileClick = handler
   }
-  root.addEventListener('click', handler, true)
-  root.__railFoldFileClick = handler
+  if (!root.__railFoldFileKeydown) {
+    var keyHandler = function (event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      var target = event.target
+      var openFileBtn = target && target.closest
+        ? target.closest('[data-rail-fold-open-file]')
+        : null
+      if (openFileBtn && root.contains(openFileBtn)) {
+        event.stopPropagation()
+      }
+    }
+    root.addEventListener('keydown', keyHandler, true)
+    root.__railFoldFileKeydown = keyHandler
+  }
 }
 
 export function unbindFileRowActions(root) {
@@ -68,6 +83,10 @@ export function unbindFileRowActions(root) {
   if (root.__railFoldFileClick) {
     root.removeEventListener('click', root.__railFoldFileClick, true)
     root.__railFoldFileClick = undefined
+  }
+  if (root.__railFoldFileKeydown) {
+    root.removeEventListener('keydown', root.__railFoldFileKeydown, true)
+    root.__railFoldFileKeydown = undefined
   }
   root.__railFoldAllowFileOpen = undefined
   var openBtns = root.querySelectorAll('[data-rail-fold-open-file]')

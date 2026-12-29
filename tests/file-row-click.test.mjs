@@ -94,6 +94,13 @@ function createElement(tag, attrs = {}, textContent = '') {
       if (idx >= 0) list.splice(idx, 1)
     },
     dispatchClick(opts = {}) {
+      return this.dispatchEvent('click', {
+        detail: opts.detail ?? 1,
+        metaKey: !!opts.metaKey,
+        ctrlKey: !!opts.ctrlKey,
+      })
+    },
+    dispatchEvent(type, extra = {}) {
       const path = []
       let cur = this
       while (cur) {
@@ -101,11 +108,9 @@ function createElement(tag, attrs = {}, textContent = '') {
         cur = cur.parentElement
       }
       const event = {
-        type: 'click',
+        type,
         target: this,
-        detail: opts.detail ?? 1,
-        metaKey: !!opts.metaKey,
-        ctrlKey: !!opts.ctrlKey,
+        ...extra,
         defaultPrevented: false,
         stopped: false,
         preventDefault() { this.defaultPrevented = true },
@@ -113,7 +118,7 @@ function createElement(tag, attrs = {}, textContent = '') {
       }
       for (const node of path) {
         if (event.stopped) break
-        for (const fn of node._listeners.capture.get('click') || []) {
+        for (const fn of node._listeners.capture.get(type) || []) {
           fn(event)
           if (event.stopped) break
         }
@@ -121,7 +126,7 @@ function createElement(tag, attrs = {}, textContent = '') {
       for (let i = path.length - 1; i >= 0; i -= 1) {
         if (event.stopped) break
         const node = path[i]
-        for (const fn of node._listeners.bubble.get('click') || []) {
+        for (const fn of node._listeners.bubble.get(type) || []) {
           fn(event)
           if (event.stopped) break
         }
@@ -301,4 +306,23 @@ test('syncOpenFileButton works standalone on a row without turn-folding', () => 
 
   syncOpenFileButton(row)
   assert.ok(row.querySelector('[data-rail-fold-open-file]'))
+})
+
+test('Enter or Space keydown on open-file button does not bubble to DisclosureRow toggle', () => {
+  const doc = setupDoc()
+  const { row, counts } = buildEditRow(doc, { expandable: true })
+  const openBtn = row.querySelector('[data-rail-fold-open-file]')
+
+  let rowKeydownCount = 0
+  row.addEventListener('keydown', () => {
+    rowKeydownCount += 1
+  })
+
+  const enterEv = openBtn.dispatchEvent('keydown', { key: 'Enter' })
+  const spaceEv = openBtn.dispatchEvent('keydown', { key: ' ' })
+
+  assert.equal(enterEv.defaultPrevented, false)
+  assert.equal(spaceEv.defaultPrevented, false)
+  assert.equal(rowKeydownCount, 0)
+  assert.deepEqual(counts(), { diffExpanded: 0, fileOpened: 0 })
 })
