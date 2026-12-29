@@ -298,3 +298,11 @@ export function syncSubcallDiffs(wrapper, node) {
     else targetParent.appendChild(dom)
   }
 }
+
+export function clearSubcallDiffs(root) {
+  if (!root) return
+  var nodes = root.querySelectorAll('[data-rail-fold-subdiff]')
+  for (var index = 0; index < nodes.length; index += 1) {
+    nodes[index].remove()
+  }
+}

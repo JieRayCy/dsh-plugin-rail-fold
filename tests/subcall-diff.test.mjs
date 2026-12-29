@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { deriveSubcallDiffs, syncSubcallDiffs } from '../src/client/subcall-diff.js'
+import { clearSubcallDiffs, deriveSubcallDiffs, syncSubcallDiffs } from '../src/client/subcall-diff.js'
 
 function createEl(tag, attrs = {}, textContent = '') {
   const attributes = new Map(Object.entries(attrs))
@@ -187,4 +187,7 @@ test('syncSubcallDiffs mounts diff DOM into expanded Codemode subcall without na
   assert.ok(mounted, 'should insert subcall diff inside bodyWrap')
   assert.equal(bodyWrap.children[0], mounted, 'should appear before ioCard')
   assert.equal(mounted.querySelectorAll('.dsh-rail-fold-subdiff-line').length, 2)
+
+  clearSubcallDiffs(wrapper)
+  assert.equal(bodyWrap.querySelector('[data-rail-fold-subdiff]'), null)
 })

@@ -2,6 +2,7 @@ import { THINK_PREVIEW_CLASS } from './constants.js'
 import { escapeAttr, findChatFlow } from './dom-utils.js'
 import { bindFileRowActions, unbindFileRowActions } from './file-row-actions.js'
 import { enhanceAssistantNode, enhanceToolNode, syncLiveProgramFolds } from './node-enhancers.js'
+import { clearSubcallDiffs } from './subcall-diff.js'
 import {
   bindTurnFoldToggle,
   restoreOriginalTurnAttrs,
@@ -48,6 +49,7 @@ export function removeSessionDom(sessionId) {
   }
   if (!flow) return
   unbindFileRowActions(flow)
+  clearSubcallDiffs(flow)
   if (flow.__railFoldClick) {
     flow.removeEventListener('click', flow.__railFoldClick, true)
     flow.__railFoldClick = undefined
@@ -82,7 +84,7 @@ export function removeSessionDom(sessionId) {
   for (var waveIndex = 0; waveIndex < waves.length; waveIndex += 1) waves[waveIndex].remove()
   var previews = flow.querySelectorAll('.' + THINK_PREVIEW_CLASS)
   for (var previewIndex = 0; previewIndex < previews.length; previewIndex += 1) previews[previewIndex].remove()
-  var statsNodes = flow.querySelectorAll('[data-rail-fold-turn-stats], [data-rail-fold-call-count], [data-rail-fold-subdiff]')
+  var statsNodes = flow.querySelectorAll('[data-rail-fold-turn-stats], [data-rail-fold-call-count]')
   for (var statsIndex = 0; statsIndex < statsNodes.length; statsIndex += 1) statsNodes[statsIndex].remove()
   var statusButtons = flow.querySelectorAll('[data-rail-fold-turn-status]')
   for (var statusIndex = 0; statusIndex < statusButtons.length; statusIndex += 1) {
